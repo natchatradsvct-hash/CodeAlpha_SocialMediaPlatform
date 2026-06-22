@@ -1,79 +1,126 @@
+<!DOCTYPE html>
 <html>
 <head>
-<title>Social Media Platform</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Social Media Platform</title>
 <style>
-body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:20px;background:#f2f2f2}
-h1{text-align:center}
-input,textarea{width:100%;padding:10px;margin-top:10px;box-sizing:border-box}
-button{padding:10px 15px;margin-top:10px;cursor:pointer}
-.post{background:white;padding:15px;margin-top:15px;border-radius:10px}
-.comments p{background:#eee;padding:5px;border-radius:5px}
+body{font-family:Arial,sans-serif;max-width:900px;margin:auto;padding:20px;background:#f4f4f4}
+.dark{background:#121212;color:white}
+.card{background:white;padding:15px;border-radius:12px;margin-top:15px}
+.dark .card{background:#1f1f1f}
+input,textarea{width:100%;padding:10px;margin:8px 0;box-sizing:border-box}
+button{padding:10px 15px;margin:5px;cursor:pointer}
+img,video{max-width:100%;border-radius:10px;margin-top:10px}
+.profile{text-align:center}
+.profile img{width:100px;height:100px;border-radius:50%;object-fit:cover}
 </style>
 </head>
 <body>
+
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+
+<div class="profile">
 <h1>📱 Social Media Platform</h1>
+<img id="profilePreview" src="https://via.placeholder.com/100">
+<input type="file" id="profilePic" accept="image/*">
+</div>
 
 <input type="text" id="username" placeholder="Enter your name">
-<button id="followBtn" onclick="followUser()">Follow</button>
 
-<textarea id="postInput" placeholder="What's on your mind?"></textarea>
+<button id="followBtn" onclick="followUser()">Follow (0)</button>
+
+<textarea id="postText" placeholder="What's on your mind?"></textarea>
+
+<label>Photo</label>
+<input type="file" id="photo" accept="image/*">
+
+<label>Video/Reel</label>
+<input type="file" id="video" accept="video/*">
+
 <button onclick="addPost()">Post</button>
 
 <div id="posts"></div>
 
 <script>
-let posts = JSON.parse(localStorage.getItem('posts')||'[]');
+let followers=0;
 
-function followUser(){
- let b=document.getElementById('followBtn');
- b.innerText=b.innerText==='Follow'?'Following':'Follow';
+document.getElementById("profilePic").onchange=function(){
+ if(this.files[0]){
+  profilePreview.src=URL.createObjectURL(this.files[0]);
+ }
+};
+
+function toggleDark(){
+ document.body.classList.toggle("dark");
 }
 
-function save(){
- localStorage.setItem('posts',JSON.stringify(posts));
+function followUser(){
+ let b=document.getElementById("followBtn");
+ followers++;
+ b.innerText="Following ("+followers+")";
 }
 
 function addPost(){
- let u=document.getElementById('username').value;
- let t=document.getElementById('postInput').value;
- if(!u||!t){alert('Enter name and post');return;}
- posts.unshift({user:u,text:t,likes:0,comments:[]});
- save(); render();
- document.getElementById('postInput').value='';
+ let user=document.getElementById("username").value;
+ let text=document.getElementById("postText").value;
+
+ if(!user||!text){alert("Enter name and post");return;}
+
+ let card=document.createElement("div");
+ card.className="card";
+
+ let content="<h3>"+user+"</h3><p>"+text+"</p>";
+
+ let photo=document.getElementById("photo").files[0];
+ if(photo){
+   content += '<img src="'+URL.createObjectURL(photo)+'">';
+ }
+
+ let video=document.getElementById("video").files[0];
+ if(video){
+   content += '<video controls src="'+URL.createObjectURL(video)+'"></video>';
+ }
+
+ content += `
+ <br>
+ <button onclick="likePost(this)">❤️ Like</button>
+ <span>0 Likes</span>
+ <button onclick="sharePost()">📤 Share</button>
+ <button onclick="this.parentElement.remove()">🗑 Delete</button>
+ <br><br>
+ <input placeholder="Write comment">
+ <button onclick="addComment(this)">Comment</button>
+ <div class="comments"></div>
+ `;
+
+ card.innerHTML=content;
+ document.getElementById("posts").prepend(card);
+
+ document.getElementById("postText").value="";
+ document.getElementById("photo").value="";
+ document.getElementById("video").value="";
 }
 
-function likePost(i){posts[i].likes++;save();render();}
-
-function addComment(i){
- let v=document.getElementById('c'+i).value;
- if(!v)return;
- posts[i].comments.push(v);
- save(); render();
+function likePost(btn){
+ let span=btn.nextElementSibling;
+ let n=parseInt(span.innerText)||0;
+ span.innerText=(n+1)+" Likes";
 }
 
-function deletePost(i){
- posts.splice(i,1);
- save(); render();
+function addComment(btn){
+ let inp=btn.previousElementSibling;
+ let box=btn.nextElementSibling;
+ if(inp.value==="") return;
+ let p=document.createElement("p");
+ p.textContent=inp.value;
+ box.appendChild(p);
+ inp.value="";
 }
 
-function render(){
- let d=document.getElementById('posts');
- d.innerHTML='';
- posts.forEach((p,i)=>{
-  d.innerHTML += `<div class="post">
-  <h3>${p.user}</h3>
-  <p>${p.text}</p>
-  <button onclick="likePost(${i})">👍 Like</button>
-  <span>${p.likes} Likes</span><br><br>
-  <input id="c${i}" placeholder="Write comment">
-  <button onclick="addComment(${i})">Comment</button>
-  <button onclick="deletePost(${i})">Delete</button>
-  <div class="comments">${p.comments.map(x=>`<p>${x}</p>`).join('')}</div>
-  </div>`;
- });
+function sharePost(){
+ alert("Post Shared!");
 }
-render();
 </script>
 </body>
 </html>
