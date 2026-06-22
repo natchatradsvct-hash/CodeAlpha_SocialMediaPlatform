@@ -1,39 +1,195 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Social Media Platform</title>
-    <link rel="stylesheet" href="style.css">
+<title>Social Media Platform</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+    background: #f5f5f5;
+}
+
+h1{
+    text-align: center;
+    color: #1877f2;
+}
+
+input, textarea{
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+
+button{
+    padding: 10px 15px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+#followBtn{
+    width: 100%;
+    background: #1877f2;
+    color: white;
+    border: none;
+}
+
+.post{
+    background: white;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 5px #ccc;
+}
+
+img, video{
+    width: 100%;
+    max-width: 400px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.comments p{
+    background: #eeeeee;
+    padding: 5px;
+    border-radius: 5px;
+}
+</style>
+
 </head>
 <body>
 
-    <h1>📱 Social Media Platform</h1>
+<h1>📱 Social Media Platform</h1>
 
-    <input type="text" id="username" placeholder="Enter your name">
+<input type="text" id="username" placeholder="Enter your name">
 
-    <button id="followBtn" onclick="followUser()">Follow</button>
-
-<input type="file" id="photoInput" accept="image/*">
-
-<input type="file" id="videoInput" accept="video/*">
-
-    <br><br>
-
-    <textarea id="postInput" placeholder="What's on your mind?"></textarea>
-
-    <br><br>
-   <input type="file" id="photoInput" accept="image/*">
+<button id="followBtn" onclick="followUser()">Follow</button>
 
 <br><br>
 
+<textarea id="postInput" placeholder="What's on your mind?"></textarea>
+
+<br><br>
+
+<label>Upload Photo:</label>
+<input type="file" id="photoInput" accept="image/*">
+
+<br><br>
+
+<label>Upload Reel/Video:</label>
 <input type="file" id="videoInput" accept="video/*">
 
-    <button onclick="addPost()">Post</button>
+<br><br>
 
-    <hr>
+<button onclick="addPost()">Post</button>
 
-    <div id="posts"></div>
+<hr>
 
-    <script src="script.js"></script>
+<div id="posts"></div>
+
+<script>
+
+function followUser() {
+
+    let btn = document.getElementById("followBtn");
+
+    if(btn.innerText === "Follow"){
+        btn.innerText = "Following";
+    } else {
+        btn.innerText = "Follow";
+    }
+}
+
+function addPost() {
+
+    let username = document.getElementById("username").value;
+    let postText = document.getElementById("postInput").value;
+
+    let photoFile = document.getElementById("photoInput").files[0];
+    let videoFile = document.getElementById("videoInput").files[0];
+
+    if(username === ""){
+        alert("Please enter your name");
+        return;
+    }
+
+    let post = document.createElement("div");
+    post.className = "post";
+
+    let content = `
+        <h3>${username}</h3>
+        <p>${postText}</p>
+    `;
+
+    if(photoFile){
+        let photoURL = URL.createObjectURL(photoFile);
+        content += `<img src="${photoURL}">`;
+    }
+
+    if(videoFile){
+        let videoURL = URL.createObjectURL(videoFile);
+        content += `
+        <video controls>
+            <source src="${videoURL}">
+        </video>`;
+    }
+
+    content += `
+        <br><br>
+
+        <button onclick="likePost(this)">👍 Like</button>
+        <span>0 Likes</span>
+
+        <br><br>
+
+        <input type="text" placeholder="Write a comment">
+
+        <button onclick="addComment(this)">Comment</button>
+
+        <div class="comments"></div>
+    `;
+
+    post.innerHTML = content;
+
+    document.getElementById("posts").prepend(post);
+
+    document.getElementById("postInput").value = "";
+}
+
+function likePost(button){
+
+    let likes = button.nextElementSibling;
+
+    let count = parseInt(likes.innerText);
+
+    count++;
+
+    likes.innerText = count + " Likes";
+}
+
+function addComment(button){
+
+    let commentInput = button.previousElementSibling;
+    let commentsDiv = button.nextElementSibling;
+
+    if(commentInput.value === ""){
+        alert("Write a comment");
+        return;
+    }
+
+    let comment = document.createElement("p");
+
+    comment.innerText = commentInput.value;
+
+    commentsDiv.appendChild(comment);
+
+    commentInput.value = "";
+}
+
+</script>
 
 </body>
 </html>
